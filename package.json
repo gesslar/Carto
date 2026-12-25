@@ -4,6 +4,10 @@
     "name": "gesslar"
   },
   "version": "1.5.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gesslar/Carto.git"
+  },
   "scripts": {
     "build": "npx -y @gesslar/muddy",
     "test": "docker run --rm -v \"$PWD\":/workspace gesslardev/mudlet-busted",
