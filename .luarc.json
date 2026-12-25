@@ -6,6 +6,7 @@
   "diagnostics": {
     "ignoredFiles": "Disable",
     "globals": [
+      "doSpeedWalk",
       "gmod",
       "mudlet",
       "helper"
@@ -23,7 +24,8 @@
     "ignoreDir": [
       "Glu-single.lua",
       "src/resources/vendor",
-      "src/resources/test"
+      "src/resources/test",
+      "delwing.mudlet-scripts-sdk"
     ],
     "useGitIgnore": true
   }
