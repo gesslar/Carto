@@ -1267,15 +1267,15 @@ describe("Carto", function()
   end)
 
   describe("debug output", function()
-    local real_d, messages
+    local real_decho, messages
 
     before_each(function()
-      real_d, messages = _G._d, {}
-      _G._d = function(text) messages[#messages + 1] = text end
+      real_decho, messages = _G.decho, {}
+      _G.decho = function(text) messages[#messages + 1] = text end
     end)
 
     after_each(function()
-      _G._d = real_d
+      _G.decho = real_decho
     end)
 
     local function logged(text)
