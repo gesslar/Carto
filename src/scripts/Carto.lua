@@ -21,6 +21,9 @@ local script_name = "Carto"
 ---@field stubs table
 ---@field vectors table
 ---@field dependencies table
+---@field debug boolean
+---@field tags table
+---@field step_timeout_name string
 ---@field glu table -- Instance of Glu
 Carto = Carto or {
   config = {
@@ -248,14 +251,16 @@ Carto = Carto or {
   glu = require("__PKGNAME__/vendor/Glu-single")("__PKGNAME__"),
 }
 
+Carto.glu.debug.set_defaults({ colour = "maroon" })
+
 -- For debugging. This takes the f template rather than its result, so that nothing
 -- is evaluated with debugging off, and a template that can't be evaluated shows as
 -- it was written instead of breaking the code it's reporting on. f finds the
 -- caller's locals by walking up the stack, so they still resolve from in here.
 local function d(template)
-  if _d and Carto.debug == true then
+  if Carto.debug == true then
     local ok, text = pcall(f, template)
-    _d(ok and text or template, { colour = "maroon", skip = 1 })
+    Carto.glu.debug(ok and text or template, { skip = 1 })
   end
 end
 
@@ -337,9 +342,7 @@ function Carto:SetupEnvironment()
   end
 end
 
----@param event string
----@param ... any
-function Carto:Teardown(event, ...)
+function Carto:Teardown()
   -- Kill event handlers
   deleteAllNamedEventHandlers(self.config.name)
   self:ResetWalking(false, "Script has been disabled.")
@@ -384,7 +387,7 @@ function Carto:EventHandler(event, ...)
   elseif event == "sysDisconnectionEvent" then
     self:Disconnect(event, ...) -- no args
   elseif event == "sysExitEvent" then
-    self:Teardown(event, ...)   -- no args
+    self:Teardown()
   elseif self.prefs and self.prefs.gmcp and event == self.prefs.gmcp.event then
     self:Move(event, ...)       -- arg1 is the GMCP package name
   elseif event == "carto.config" then
@@ -517,7 +520,7 @@ function Carto:Config(event, setting, value)
       self:DisplayGMCPProperties()
       return
     else
-      local parts = value:split(" ")
+      local parts = value:split(" ") or {}
       ---@diagnostic disable-next-line: deprecated
       local p, v = unpack(parts)
       if p and p ~= "" and v and v ~= "" then
@@ -647,8 +650,9 @@ function Carto:Uninstall(event, package)
     cecho(f "<chartreuse>Resetting walking.\n")
   end
   self:ResetWalking(true, "Script has been uninstalled.")
-  self:Teardown(event, package)
+  self:Teardown()
 
+  ---@diagnostic disable-next-line: assign-type-mismatch
   Carto = nil
 end
 
@@ -697,6 +701,7 @@ function Carto:Move(event, gmcp_package)
   }
 
   local room_id = self:AddOrUpdateRoom(self.info.current)
+
   d("Room ID for {self.info.current.name} is {room_id}\n")
   if room_id == -1 then
     cecho(f "<orange_red>Failed to add room.\n")
@@ -721,6 +726,7 @@ function Carto:Move(event, gmcp_package)
     d("Updating doors.\n")
     for _, door in ipairs(self.door_changes) do
       d("Door {door.command} in room {door.room_id} changed to {door.door_status}.\n")
+      ---@diagnostic disable-next-line: redundant-parameter
       raiseEvent("onDoorChange", door.room_id, door.command, door.door_status, door.old_status)
     end
   end
@@ -755,11 +761,15 @@ end
 -- ----------------------------------------------------------------------------
 
 ---@param info table
+---@return number
 function Carto:AddOrUpdateRoom(info)
   local room_id
 
   if self.prefs.gmcp.expect_hash then
     room_id = getRoomIDbyHash(info.hash)
+
+    if not room_id then return -1 end
+
     d("The room we have entered doesn't exist yet.\n")
     if room_id == -1 then
       room_id = createRoomID()
@@ -814,7 +824,7 @@ function Carto:AddOrUpdateRoom(info)
   -- Custom env colors are stored in the map and are wiped when the map is
   -- deleted/reset. Re-register them if they have gone missing so rooms paint
   -- correctly without needing to reconnect.
-  if not next(getCustomEnvColorTable()) then
+  if not next(getCustomEnvColorTable() or {}) then
     self:SetupEnvironment()
   end
 
@@ -852,7 +862,7 @@ function Carto:AddOrUpdateRoom(info)
 
   raiseEvent("onNewRoom")
 
-  return room_id
+  return room_id or -1
 end
 
 -- ----------------------------------------------------------------------------
@@ -862,7 +872,6 @@ end
 -- and the shift vectors. It returns the coordinates of the current room.
 -- ----------------------------------------------------------------------------
 
----@param gmcp_table table
 ---Normalises a GMCP coordinates value into a numeric {x, y, z} table.
 ---Servers may send coords as an array, or as a delimited string ("x,y,z" or
 ---"x y z"). table.concat / unpack downstream require an actual table of numbers.
@@ -1009,7 +1018,8 @@ end
 ---@return number room_id The room's ID, or -1 if it isn't on the map yet
 function Carto:ExitRoomId(destination)
   if self.prefs.gmcp.expect_hash then
-    return getRoomIDbyHash(destination)
+    local hash = getRoomIDbyHash(destination)
+    return hash and hash or -1
   end
 
   local vnum = tonumber(destination)
@@ -1402,7 +1412,7 @@ end
 
 function Carto:Speedwalk()
   if not self.info or not self.info.current or not self.info.current.room_id then
-    self:WalkNotStarted(f "{self.config.name} cannot determine your current room.")
+    self:WalkNotStarted("__PKGNAME__ cannot determine your current room.")
     return
   end
 
@@ -1617,7 +1627,8 @@ end
 ---@param delay number
 ---@param override boolean
 function Carto:SetSpeedwalkDelay(delay, override)
-  delay = tonumber(delay)
+  delay = tonumber(delay) or self.config.speedwalk_delay
+
   if not delay then
     cecho("<orange>Walk speed must be a number of seconds.\n")
     return
@@ -1837,7 +1848,7 @@ function Carto:DisplayRoom(room_id)
   end
 
   local special_exits = getSpecialExitsSwap(room_id) or {}
-  local commands = table.keys(special_exits)
+  local commands = table.keys(special_exits) or {}
   table.sort(commands)
 
   for _, command in ipairs(commands) do
@@ -1907,7 +1918,7 @@ end
 ---@param gmcp_package string
 function Carto:TableFromPackage(gmcp_package)
   -- Split the package string by the dots
-  local keys = gmcp_package:split("%.")
+  local keys = gmcp_package:split("%.") or {}
 
   -- Start from the global gmcp table
   local current_table = gmcp

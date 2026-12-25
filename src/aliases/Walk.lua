@@ -55,8 +55,10 @@ elseif command == "path" then
   if not first then
     echo("Syntax: walk path [from_id] <to_id>\n")
   elseif second ~= "" then
+    ---@diagnostic disable-next-line: param-type-mismatch
     Carto:DisplayPath(tonumber(first), tonumber(second))
   else
+    ---@diagnostic disable-next-line: param-type-mismatch
     Carto:DisplayPath(nil, tonumber(first))
   end
 elseif command == "speed" then
