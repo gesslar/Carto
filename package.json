@@ -18,11 +18,11 @@
     "major": "npx -y @gesslar/muddy version major --package && npm i",
     "minor": "npx -y @gesslar/muddy version minor --package && npm i",
     "patch": "npx -y @gesslar/muddy version patch --package && npm i",
-    "update": "npx -y npm-check-updates -u && npm install && npm run glu",
-    "glu": "npm install @gesslar/glu@latest && cp node_modules/@gesslar/glu/build/Glu-single.lua src/resources/vendor/Glu-single.lua"
+    "update": "npx -y npm-check-updates -u && npm install --prefer-online && npm run glu",
+    "glu": "npm install --prefer-online @gesslar/glu@latest && cp node_modules/@gesslar/glu/build/Glu-single.lua src/resources/vendor/Glu-single.lua"
   },
   "license": "0BSD",
   "devDependencies": {
-    "@gesslar/glu": "^3.1.3"
+    "@gesslar/glu": "^3.2.0"
   }
 }
