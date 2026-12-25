@@ -3,7 +3,12 @@
   "author": {
     "name": "gesslar"
   },
+  "description": "GMCP mapper script for Mudlet",
   "version": "1.5.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gesslar/Carto.git"
+  },
   "scripts": {
     "build": "npx -y @gesslar/muddy",
     "test": "docker run --rm -v \"$PWD\":/workspace gesslardev/mudlet-busted",
@@ -18,6 +23,6 @@
   },
   "license": "0BSD",
   "devDependencies": {
-    "@gesslar/glu": "^3.1.0"
+    "@gesslar/glu": "^3.1.3"
   }
 }
