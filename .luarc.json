@@ -6,6 +6,7 @@
   "diagnostics": {
     "ignoredFiles": "Disable",
     "globals": [
+      "doSpeedWalk",
       "gmod",
       "mudlet",
       "helper"
