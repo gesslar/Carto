@@ -194,7 +194,7 @@ are missing:
   the `gesslardev/mudlet-busted` Docker image.
 - `npm run test:tree` - The same, with each spec listed.
 - `npm run docker:update` - Get the latest version of that image.
-- `npm run update-glu` - Get the latest version of the vendored Glu.
+- `npm run glu` - Get the latest version of the vendored Glu.
 
 ## Credits
 
