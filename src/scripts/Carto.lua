@@ -1627,18 +1627,18 @@ end
 ---@param delay number
 ---@param override boolean
 function Carto:SetSpeedwalkDelay(delay, override)
-  delay = tonumber(delay) or self.config.speedwalk_delay
+  local resolved_delay = tonumber(delay)
 
-  if not delay then
+  if not resolved_delay then
     cecho("<orange>Walk speed must be a number of seconds.\n")
     return
   end
 
-  if delay < self.prefs.speedwalk_delay_min and not override then
-    delay = self.prefs.speedwalk_delay_min
+  if resolved_delay < self.prefs.speedwalk_delay_min and not override then
+    resolved_delay = self.prefs.speedwalk_delay_min
   end
 
-  self.prefs.speedwalk_delay = delay
+  self.prefs.speedwalk_delay = resolved_delay
   self:SavePreferences()
 
   local unit = self.prefs.speedwalk_delay == 1 and "second" or "seconds"
