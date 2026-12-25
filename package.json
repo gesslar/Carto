@@ -3,6 +3,7 @@
   "author": {
     "name": "gesslar"
   },
+  "description": "GMCP mapper script for Mudlet",
   "version": "1.5.0",
   "repository": {
     "type": "git",
@@ -22,6 +23,6 @@
   },
   "license": "0BSD",
   "devDependencies": {
-    "@gesslar/glu": "^3.1.0"
+    "@gesslar/glu": "^3.1.3"
   }
 }
